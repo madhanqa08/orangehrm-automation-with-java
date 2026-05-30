@@ -5,9 +5,8 @@
     <test name="login">
 
         <classes>
-            <class name="org.example.admin.pimModule.AddEmployeeTest"/>
-            <class name="org.example.admin.pimModule.EditEmployeeTest"/>
-            <class name="org.example.admin.pimModule.DeleteEmployee"/>
+<!--            <class name="org.example.LoginTest"/>-->
+            <class name="org.example.SearchbarTest"/>
         </classes>
     </test>
 </suite>
