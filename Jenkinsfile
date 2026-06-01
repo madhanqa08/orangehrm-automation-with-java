@@ -1,41 +1,41 @@
 pipeline {
-agent any
-parameters {
-string(name: 'BRANCH', defaultValue: 'main')
-string(name: 'APP_URL', defaultValue: 'http://localhost:3000')
-}
-stages {
-stage('Checkout QA Repo') {
-steps {
-git branch: 'main',
-credentialsId: 'github-credentials',
-url: 'https://github.com/your-org/qa-repo.git'
-}
-}
-stage('Install Dependencies') {
-steps { sh 'npm install' }
-}
-stage('Install Playwright Browsers') {
-steps { sh 'npx playwright install --with-deps' }
-}
-stage('Run Tests') {
-steps {
-sh '''
-APP_URL=${APP_URL} npx playwright test \
---reporter=html
-'''
-}
-}
-}
-post {
-always {
-publishHTML(target: [
-reportDir: 'playwright-report',
-reportFiles: 'index.html',
-reportName: 'Playwright Test Report'
-])
-}
-failure { echo "Tests FAILED: ${params.BRANCH}" }
-success { echo 'All QA tests passed!' }
-}
+    agent any
+
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'master')
+        string(name: 'APP_URL', defaultValue: 'http://localhost:3000')
+    }
+
+    stages {
+
+        stage('Checkout QA Repo') {
+            steps {
+                git branch: 'master',
+                    credentialsId: 'github-credentials',
+                    url: 'https://github.com/madhanqa08/marche-centrale-appscrip.git'
+            }
+        }
+
+        stage('Run Selenium Tests') {
+            environment {
+                APP_URL = "${params.APP_URL}"
+            }
+            steps {
+                bat 'mvn test -PMarcheCentrale'
+            }
+        }
+
+    }
+
+    post {
+        always {
+            publishHTML(target: [
+                reportDir: 'target/surefire-reports',
+                reportFiles: 'index.html',
+                reportName: 'Selenium Test Report'
+            ])
+        }
+        success { echo "All tests PASSED on branch: ${params.BRANCH}" }
+        failure { echo "Tests FAILED on branch: ${params.BRANCH}" }
+    }
 }
